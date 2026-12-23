@@ -112,6 +112,7 @@ window.Canyon = (() => {
         cam.lookAt(lerp(center(zz), center(z), .25) + mx * 7, y - lerp(11, -3, drop) + up * 30, zz);
         renderer.render(scene, cam);
       },
+      get triangles() { return renderer.info.render.triangles; },
     };
   }
   return { create };

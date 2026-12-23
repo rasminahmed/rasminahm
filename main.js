@@ -25,7 +25,7 @@
   const name = $('#name');
   const onScroll = () => {
     goal = Math.min(1, Math.max(0, scrollY / (root.scrollHeight - innerHeight || 1)));
-    if (!calm && scrollY < innerHeight) name.style.transform = `translateY(${scrollY * 1.55}px)`; // sinks behind the rim
+    if (!calm && scrollY < innerHeight * 2.5) name.style.transform = `translateY(${scrollY * 1.55}px)`; // sinks behind the rim
   };
   let vw = 0, vh = 0;
   const resize = () => {
@@ -37,6 +37,7 @@
   addEventListener('load', onScroll);
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } });
 
+  const stats = $('#stats');
   function frame(ms) {
     requestAnimationFrame(frame);
     const dt = Math.min(.04, (ms - last) / 1000 || 0), t = ms / 1000; last = ms;
@@ -52,6 +53,7 @@
       dirty = false;
     }
     if (seen.has($('#mini')) && !playing) { if (!calm) mini.step(dt); mini.draw(t); }
+    if (!stats.textContent && canyon?.triangles) stats.textContent = `WebGL, ${canyon.triangles.toLocaleString('en-US')} triangles`;
     pet(dt, t);
   }
 
@@ -88,39 +90,6 @@
     b.addEventListener('contextmenu', e => e.preventDefault());
   });
 
-  /* Build permissions demo */
-  const PHASES = [
-    { n: 'Fetch', may: 'use the network, write source files', does: 'run a script it just downloaded', lacks: 'run programs' },
-    { n: 'Configure', may: 'read source files, write build settings', does: 'download a second payload', lacks: 'use the network' },
-    { n: 'Compile', may: 'read source files, write the program', does: 'unpack code hidden in a test file', lacks: 'read test files' },
-    { n: 'Test', may: 'read test files, run the program', does: 'overwrite the compiled program', lacks: 'write the program' },
-    { n: 'Install', may: 'copy the program into place', does: 'send your keys to a server', lacks: 'use the network' },
-  ];
-  const gates = $('#gates'), verdict = $('#verdict'); let run = 0, chosen = 1;
-  PHASES.forEach((ph, i) => {
-    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
-    for (const [tag, text, cls] of [['b', ph.n], ['span', 'May ' + ph.may], ['span', '', 'state']]) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; b.append(e); }
-    b.addEventListener('click', () => { chosen = i; attack(); }); li.append(b); gates.append(li);
-  });
-  async function attack() {
-    const id = ++run, on = $('#enforce').checked, ph = PHASES[chosen], bs = [...gates.querySelectorAll('button')];
-    bs.forEach(b => { b.className = ''; b.lastChild.textContent = ''; });
-    verdict.textContent = 'Building with a backdoor hidden in ' + ph.n.toLowerCase() + '.';
-    for (let i = 0; i < 5; i++) {
-      if (!calm) await new Promise(r => setTimeout(r, i ? 420 : 120));
-      if (id !== run) return;
-      const st = bs[i].lastChild;
-      if (i === chosen && on) {
-        bs[i].className = 'halt'; st.textContent = 'Blocked';
-        verdict.textContent = `Build stopped. ${ph.n} tried to ${ph.does}, but it was never given permission to ${ph.lacks}.`; return;
-      }
-      const bad = i >= chosen; bs[i].className = bad ? 'bad' : 'on'; st.textContent = i === chosen ? 'Poisoned' : bad ? 'Passed it on' : 'Clean';
-    }
-    verdict.textContent = `Backdoor shipped. ${ph.n} managed to ${ph.does}, and nothing noticed because every phase could do anything.`;
-  }
-  $('#enforce').addEventListener('change', attack);
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (!run) attack(); } }, { threshold: .5 }).observe(gates);
-
   /* Layered view of Noted turns with the pointer */
   const stack = $('#stack');
   if (!calm) {
@@ -130,6 +99,51 @@
     });
     stack.addEventListener('pointerleave', () => { stack.style.removeProperty('--ry'); stack.style.removeProperty('--rx'); });
   }
+
+  /* Terminal. Files are read from the page itself, so there is one copy of the content. */
+  const out = $('#out'), cmd = $('#cmd'), past = []; let at = 0;
+  const txt = (e, s) => e.querySelector(s)?.textContent.replace(/\s+/g, ' ').trim() || '';
+  const bullets = e => [...e.querySelectorAll('li')].map(l => '- ' + l.textContent.trim());
+  const FILES = {
+    'about.md': () => [...$$('.bio > p').map(p => p.textContent), '', txt(document, '.edu h3'), txt(document, '.edu > p')],
+    'work.log': () => $$('.work .layer').flatMap(c => [`* ${txt(c, 'h3')}`, `| ${txt(c, '.org')}`, `| ${[...c.querySelectorAll('.when p')].map(p => p.textContent).join(', ')}`]),
+    'research.md': () => [txt(document, '.lead h3'), ...bullets($('.lead'))],
+    'projects.md': () => $$('.project').flatMap(e => [txt(e, 'h3'), ...bullets(e), '']),
+    'skills.json': () => JSON.stringify(Object.fromEntries($$('.cols > div').map(d => [txt(d, 'h3'), [...d.querySelectorAll('li')].map(l => l.firstChild.textContent.trim())])), null, 1).split('\n'),
+    'contact.txt': () => ['rasminahmed01@gmail.com', 'linkedin.com/in/rasminahmed', 'github.com/rasminahmed', '+1 (386) 506-9732'],
+  };
+  const goTo = id => { $(id).scrollIntoView(); return `Opening ${id.slice(1)}`; };
+  const COMMANDS = {
+    help: () => ['ls              list files', 'cat <file>      read one', 'open <section>  work, research, projects, skills, contact', 'play            start the comet game', 'whoami, history, clear', 'Tab completes, up and down recall'],
+    ls: () => Object.keys(FILES).join('  '),
+    cat: f => !f ? 'usage: cat <file>' : Object.hasOwn(FILES, f) ? FILES[f]() : `cat: ${f}: no such file. Try ls`,
+    open: s => ['work', 'research', 'projects', 'skills', 'contact'].includes(s) ? goTo('#' + s) : 'usage: open work|research|projects|skills|contact',
+    whoami: () => 'Rasmin Ahmed, software engineer',
+    history: () => past.map((c, i) => `${i + 1}  ${c}`),
+    play: () => { setTimeout(start, 250); return 'Launching. Esc to exit'; },
+    sudo: (...a) => a.join(' ').startsWith('hire') ? ['Permission granted.', 'Next step: rasminahmed01@gmail.com'] : 'Nice try. The only thing sudo can do here is hire rasmin',
+    vim: () => 'Opened and closed vim for you. You are welcome.',
+    clear: () => { out.textContent = ''; return []; },
+  };
+  const print = (text, cls = '') => { const p = document.createElement('p'); p.textContent = text || '\u00a0'; p.className = cls; out.append(p); };
+  function exec(raw) {
+    const line = raw.trim(); if (!line) return;
+    past.push(line); at = past.length;
+    const [name, ...args] = line.split(/\s+/), key = name.toLowerCase();
+    if (key !== 'clear') print(line, 'cmd');
+    [Object.hasOwn(COMMANDS, key) ? COMMANDS[key](...args) : `${name}: command not found. Try help`].flat().forEach(l => print(l));
+    out.scrollTop = out.scrollHeight;
+  }
+  $('#shell').addEventListener('submit', e => { e.preventDefault(); exec(cmd.value); cmd.value = ''; });
+  $$('.chips button').forEach(b => b.addEventListener('click', () => exec(b.textContent)));
+  cmd.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1))); cmd.value = past[at] || ''; e.preventDefault();
+    } else if (e.key === 'Tab' && cmd.value.trim() && !e.shiftKey) {
+      const w = cmd.value.split(' '), hit = (w.length > 1 ? Object.keys(FILES) : Object.keys(COMMANDS)).find(k => k.startsWith(w.at(-1)) && k !== w.at(-1));
+      if (hit) { w[w.length - 1] = hit; cmd.value = w.join(' '); e.preventDefault(); }
+    }
+  });
 
   /* Current section in the nav */
   const links = $$('.bar a');
@@ -156,9 +170,9 @@
   ART.forEach((row, y) => [...row].forEach((c, x) => { if (INK[c]) { pg.fillStyle = INK[c]; pg.fillRect(x, y, 1, 1); } }));
   let px = -80, py = 200, gx = null, gy = 0, timer;
   if (petOn) {
-    addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (gx === null) box.style.display = playing ? '' : 'block'; gx = e.clientX + 26; gy = e.clientY + 22; });
+    addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (gx === null) box.style.display = playing ? '' : 'block'; box.style.opacity = e.target.closest?.('.term') ? 0 : 1; gx = e.clientX + 26; gy = e.clientY + 22; });
     addEventListener('click', e => {
-      if (e.target.closest('a,button,label,input') || playing) return;
+      if (e.target.closest('a,button,label,input,.term') || playing) return;
       say.textContent = ['Whoosh!', 'Hi!', 'Wheee!', 'Follow me!', 'Pew pew!'][Math.random() * 5 | 0];
       say.style.opacity = 1; clearTimeout(timer); timer = setTimeout(() => { say.style.opacity = 0; }, 1300);
     });

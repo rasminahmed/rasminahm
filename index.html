@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Rasmin Ahmed, software engineer</title>
-<meta name="claude:search" content="Personal portfolio website of Rasmin Ahmed, software engineer and UCF computer science student. The page descends through a 3D pink canyon as you scroll, from sky to river. Work history is drawn as rock layers, with a playable comet-shooting game, an interactive build security demo, projects, skills and contact details.">
+<meta name="claude:search" content="Personal portfolio website of Rasmin Ahmed, software engineer and UCF computer science student. The page descends through a 3D pink canyon as you scroll. Work history is drawn as rock layers, with a working terminal, a playable comet-shooting game, projects, skills and contact details.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Rasmin Ahmed is a software engineer and computer science student at the University of Central Florida working on full-stack apps and build system security.">
 <meta name="theme-color" content="#1d3fc4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M30 2 14 10 22 18z' fill='%23f58db6'/%3E%3Ccircle cx='13' cy='19' r='10' fill='%231d3fc4'/%3E%3C/svg%3E">
 <link rel="preload" href="anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <a class="skip" href="#about">Skip to content</a>
@@ -32,30 +32,36 @@
 <main>
   <section class="hero open" id="top">
     <h1 id="name"><span>Rasmin</span> <span>Ahmed</span></h1>
-    <div class="intro">
-      <p>Software engineer and computer science student at UCF. I build full-stack apps, and I research how to keep backdoors out of build systems.</p>
+    <div class="intro"><div class="lede">
       <div class="actions">
         <a class="btn solid" href="mailto:rasminahmed01@gmail.com">Email me</a>
-        <a class="btn" href="Rasmin_Ahmed_Resume.pdf">View résumé</a>
+        <a class="btn" href="Rasmin_Ahmed_Resume.pdf">View resume</a>
         <button class="btn" type="button" data-play>Play Comet Game</button>
       </div>
+    </div>
+    <div class="term" id="term">
+      <div class="term-bar"><span>rasmin@portfolio: ~</span><span id="stats"></span></div>
+      <div class="term-out" id="out" role="log" aria-label="Terminal output" tabindex="0"><p class="cmd">whoami</p><p>Rasmin Ahmed, software engineer</p><p class="dim">This is a working shell. Type help, or pick a command below.</p></div>
+      <form id="shell"><label for="cmd">$</label><input id="cmd" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Type a command"></form>
+      <div class="chips"><button type="button">ls</button><button type="button">cat work.log</button><button type="button">cat research.md</button><button type="button">sudo hire rasmin</button></div>
+    </div>
     </div>
   </section>
 
   <section class="about" id="about">
     <div class="wrap">
-      <figure><img src="rasmin.jpg" width="877" height="1097" alt="Rasmin sitting on a rock wall at the rim of a deep canyon under a bright blue sky"></figure>
+      <figure><img src="rasmin.jpg?v=7" width="620" height="775" alt="Rasmin at the rim of a deep canyon under a bright blue sky"></figure>
       <div class="bio">
-        <h2>From the app down to the build that ships it</h2>
-        <p>At IDX Exchange I built a property search app from its database queries to its detail pages. At UCF I help teach Systems Software, and at Appleseed Labs I study how build systems get poisoned and how to stop it.</p>
+        <h2>Software Engineer</h2>
+        <p>Building full-stack web applications with a strong focus on AI, machine learning, and cybersecurity. Experience spans backend APIs and relational databases at IDX Exchange, Systems Software teaching, and build-system security research at Appleseed Labs.</p>
         <div class="edu">
           <h3>University of Central Florida</h3>
-          <p>B.S. in Computer Science, expected May 2027. GPA 3.4 / 4.0.</p>
+          <p>B.S. in Computer Science, expected May 2027. GPA 3.4</p>
           <dl>
             <dt>Coursework</dt>
             <dd>Data Structures &amp; Algorithms, Object Oriented Programming, Algorithms with Machine Learning, Security in Computing, Systems Software, Enterprise Computing, Computer Logic and Organization, Discrete Structures</dd>
             <dt>Member of</dt>
-            <dd>Knight Hacks, Society of Hispanic Professional Engineers, Society of Women Engineers, Girls Who Code</dd>
+            <dd>ColorStack, Knight Hacks, Society of Hispanic Professional Engineers, Society of Women Engineers, Girls Who Code</dd>
           </dl>
         </div>
       </div>
@@ -65,7 +71,6 @@
   <section class="work" id="work">
     <div class="wrap head">
       <h2>Work</h2>
-      <p>Like any canyon wall, the newest layer is on top.</p>
     </div>
 
     <article class="layer l1"><div class="rock"><div class="wrap">
@@ -135,19 +140,6 @@
         <li>Automated build phase specification for large-scale projects, cutting manual effort so the analysis can scale.</li>
       </ul>
     </div>
-
-    <div class="demo" id="demo">
-      <div class="demo-top">
-        <div>
-          <h3>Try to poison a build</h3>
-          <p>Pick a phase to hide a backdoor in. Then switch enforcement off and try again.</p>
-        </div>
-        <label class="switch"><input type="checkbox" id="enforce" checked><span></span>Enforce phase permissions</label>
-      </div>
-      <ol id="gates"></ol>
-      <p id="verdict" role="status"></p>
-      <p class="fine">A simplified illustration of the idea, not the lab's tooling.</p>
-    </div>
   </div></div></section>
 
   <section class="projects open" id="projects">
@@ -210,14 +202,14 @@
 
   <section class="contact open" id="contact">
     <div class="wrap">
-      <h2>You made it to the river</h2>
-      <p>I'm open to internships, research collaborations and interesting projects.</p>
+      <h2>Open to internships</h2>
+      <p>And to research collaborations and interesting projects.</p>
       <a class="mail" href="mailto:rasminahmed01@gmail.com">rasminahmed01@gmail.com</a>
       <div class="actions">
         <button class="btn solid" type="button" id="copy">Copy email</button>
         <a class="btn" href="https://www.linkedin.com/in/rasminahmed">LinkedIn</a>
         <a class="btn" href="https://github.com/rasminahmed">GitHub</a>
-        <a class="btn" href="Rasmin_Ahmed_Resume.pdf">View résumé</a>
+        <a class="btn" href="Rasmin_Ahmed_Resume.pdf">View resume</a>
         <a class="btn" href="tel:+13865069732">+1 (386) 506-9732</a>
       </div>
       <footer><span>Rasmin Ahmed, 2026</span><a href="#top">Climb back up</a></footer>
@@ -234,9 +226,9 @@
 </div>
 <div id="pet" aria-hidden="true"><p></p><canvas width="18" height="14"></canvas></div>
 
-<script src="three.min.js"></script>
-<script src="canyon.js"></script>
-<script src="game.js"></script>
-<script src="main.js"></script>
+<script src="three.min.js?v=7"></script>
+<script src="canyon.js?v=7"></script>
+<script src="game.js?v=7"></script>
+<script src="main.js?v=7"></script>
 </body>
 </html>

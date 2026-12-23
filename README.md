@@ -8,5 +8,5 @@ Personal portfolio. Plain HTML, CSS and JavaScript with no build step: push to `
 | `styles.css` | Colours are at the top, in `:root` |
 | `canyon.js` | Generates and renders the 3D canyon (Three.js 0.188) |
 | `game.js` | The comet game |
-| `main.js` | Scroll, game controls, build security demo, mouse pet |
-| `Rasmin_Ahmed_Resume.pdf` | Replace this file to update the résumé links |
+| `main.js` | Scroll, terminal, game controls, mouse pet |
+| `Rasmin_Ahmed_Resume.pdf` | Replace this file to update the resume links |
